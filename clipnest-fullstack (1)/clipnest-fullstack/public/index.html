@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClipNest - Download YouTube & Instagram Videos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --accent: #14b8a6;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background orbs */
+        .bg-orbs {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .orb1 {
+            width: 500px;
+            height: 500px;
+            background: var(--primary);
+            top: -10%;
+            right: -10%;
+            animation-delay: 0s;
+        }
+
+        .orb2 {
+            width: 400px;
+            height: 400px;
+            background: var(--secondary);
+            bottom: -5%;
+            left: -5%;
+            animation-delay: 7s;
+        }
+
+        .orb3 {
+            width: 350px;
+            height: 350px;
+            background: var(--accent);
+            top: 40%;
+            left: 50%;
+            animation-delay: 14s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(50px, -50px) scale(1.1);
+            }
+            66% {
+                transform: translate(-30px, 30px) scale(0.9);
+            }
+        }
+
+        /* Container */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 4rem 0 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .logo-text {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--gray);
+            font-weight: 300;
+        }
+
+        /* Main Card */
+        .main-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: fadeInUp 0.8s ease-out 0.2s backwards;
+        }
+
+        /* Platform Tabs */
+        .platform-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: transparent;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+        }
+
+        .tab-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Input Section */
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--light);
+            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--gray);
+        }
+
+        /* Format Selection */
+        .format-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .format-option {
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .format-option:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .format-option.selected {
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+        }
+
+        /* Download Button */
+        .download-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .download-btn:hover::before {
+            left: 100%;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(99, 102, 241, 0.5);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .download-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Features */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+            animation: fadeInUp 0.8s ease-out 0.4s backwards;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature p {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 300;
+        }
+
+        /* Status Message */
+        .status-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-message.success {
+            background: rgba(20, 184, 166, 0.2);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            display: block;
+        }
+
+        .status-message.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            display: block;
+        }
+
+        .status-message.info {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid var(--primary);
+            color: #c7d2fe;
+            display: block;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 1rem;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar.active {
+            display: block;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.3s ease;
+            animation: progress 2s infinite;
+        }
+
+        @keyframes progress {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(400%);
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            animation: fadeInUp 0.8s ease-out 0.6s backwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .logo-text {
+                font-size: 2rem;
+            }
+
+            .main-card {
+                padding: 2rem;
+            }
+
+            .platform-tabs {
+                flex-direction: column;
+            }
+
+            .format-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orbs">
+        <div class="orb orb1"></div>
+        <div class="orb orb2"></div>
+        <div class="orb orb3"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">📥</div>
+                <div class="logo-text">ClipNest</div>
+            </div>
+            <p class="subtitle">Download videos from YouTube & Instagram instantly</p>
+        </header>
+
+        <div class="main-card">
+            <div class="platform-tabs">
+                <div class="tab active" data-platform="youtube">
+                    <span class="tab-icon">📺</span>
+                    <span>YouTube</span>
+                </div>
+                <div class="tab" data-platform="instagram">
+                    <span class="tab-icon">📷</span>
+                    <span>Instagram</span>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="input-wrapper">
+                    <input type="text" id="videoUrl" placeholder="Paste your video URL here...">
+                </div>
+
+                <div class="format-grid" id="formatGrid">
+                    <!-- Formats will be populated by JavaScript -->
+                </div>
+
+                <button class="download-btn" id="downloadBtn">
+                    <span>⬇️ Download Video</span>
+                </button>
+
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill"></div>
+                </div>
+
+                <div class="status-message" id="statusMessage"></div>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>Lightning Fast</h3>
+                <p>Download videos in seconds with our optimized servers</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎨</div>
+                <h3>Multiple Formats</h3>
+                <p>Choose from MP4, MP3, WebM, and more</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔒</div>
+                <h3>100% Secure</h3>
+                <p>Your privacy is our priority. No data stored</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📱</div>
+                <h3>All Devices</h3>
+                <p>Works on desktop, tablet, and mobile</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>ClipNest © 2026 • Download videos responsibly and respect copyright laws</p>
+        </footer>
+    </div>
+
+    <script>
+        // API endpoint - change this to your deployed backend URL
+        const API_BASE = window.location.origin;
+
+        // Platform and format configurations
+        const formats = {
+            youtube: [
+                { id: 'mp4-1080p', label: 'MP4 1080p', extension: 'mp4' },
+                { id: 'mp4-720p', label: 'MP4 720p', extension: 'mp4' },
+                { id: 'mp4-480p', label: 'MP4 480p', extension: 'mp4' },
+                { id: 'mp4-360p', label: 'MP4 360p', extension: 'mp4' },
+                { id: 'mp3', label: 'MP3 Audio', extension: 'mp3' },
+                { id: 'webm', label: 'WebM', extension: 'webm' },
+                { id: 'm4a', label: 'M4A Audio', extension: 'm4a' },
+                { id: 'wav', label: 'WAV Audio', extension: 'wav' }
+            ],
+            instagram: [
+                { id: 'mp4', label: 'MP4 Video', extension: 'mp4' },
+                { id: 'mp3', label: 'MP3 Audio', extension: 'mp3' },
+                { id: 'jpg', label: 'JPG Image', extension: 'jpg' },
+                { id: 'story', label: 'Story', extension: 'mp4' }
+            ]
+        };
+
+        let currentPlatform = 'youtube';
+        let selectedFormat = 'mp4-1080p';
+
+        // DOM elements
+        const tabs = document.querySelectorAll('.tab');
+        const formatGrid = document.getElementById('formatGrid');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const videoUrlInput = document.getElementById('videoUrl');
+        const statusMessage = document.getElementById('statusMessage');
+        const progressBar = document.getElementById('progressBar');
+
+        // Initialize
+        renderFormats();
+
+        // Tab switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentPlatform = tab.dataset.platform;
+                selectedFormat = formats[currentPlatform][0].id;
+                renderFormats();
+                updatePlaceholder();
+            });
+        });
+
+        // Render format options
+        function renderFormats() {
+            formatGrid.innerHTML = '';
+            formats[currentPlatform].forEach((format, index) => {
+                const formatOption = document.createElement('div');
+                formatOption.className = `format-option ${index === 0 ? 'selected' : ''}`;
+                formatOption.textContent = format.label;
+                formatOption.dataset.formatId = format.id;
+                
+                formatOption.addEventListener('click', () => {
+                    document.querySelectorAll('.format-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    formatOption.classList.add('selected');
+                    selectedFormat = format.id;
+                });
+                
+                formatGrid.appendChild(formatOption);
+            });
+        }
+
+        // Update placeholder based on platform
+        function updatePlaceholder() {
+            if (currentPlatform === 'youtube') {
+                videoUrlInput.placeholder = 'https://www.youtube.com/watch?v=...';
+            } else {
+                videoUrlInput.placeholder = 'https://www.instagram.com/p/... or /reel/...';
+            }
+        }
+
+        // Download button handler
+        downloadBtn.addEventListener('click', async () => {
+            const url = videoUrlInput.value.trim();
+            
+            if (!url) {
+                showStatus('Please enter a video URL', 'error');
+                return;
+            }
+
+            if (!isValidUrl(url)) {
+                showStatus('Please enter a valid URL', 'error');
+                return;
+            }
+
+            downloadBtn.disabled = true;
+            downloadBtn.innerHTML = '<span>⏳ Processing...</span>';
+            progressBar.classList.add('active');
+            statusMessage.className = 'status-message';
+
+            try {
+                if (currentPlatform === 'youtube') {
+                    await downloadYouTube(url);
+                } else {
+                    await downloadInstagram(url);
+                }
+            } catch (error) {
+                showStatus('❌ ' + error.message, 'error');
+            } finally {
+                downloadBtn.disabled = false;
+                downloadBtn.innerHTML = '<span>⬇️ Download Video</span>';
+                progressBar.classList.remove('active');
+            }
+        });
+
+        // Download YouTube video
+        async function downloadYouTube(url) {
+            try {
+                const response = await fetch(`${API_BASE}/api/download/youtube`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        url: url,
+                        format: selectedFormat
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Download failed');
+                }
+
+                // Get filename from Content-Disposition header
+                const contentDisposition = response.headers.get('Content-Disposition');
+                let filename = 'video.mp4';
+                if (contentDisposition) {
+                    const matches = /filename="(.+)"/.exec(contentDisposition);
+                    if (matches) filename = matches[1];
+                }
+
+                // Download the file
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(downloadUrl);
+
+                showStatus('🎉 Download completed successfully!', 'success');
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        // Download Instagram media
+        async function downloadInstagram(url) {
+            try {
+                const response = await fetch(`${API_BASE}/api/download/instagram`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        url: url,
+                        format: selectedFormat
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Download failed');
+                }
+
+                const data = await response.json();
+                
+                if (data.downloadUrl) {
+                    // Open the download URL in a new tab
+                    window.open(data.downloadUrl, '_blank');
+                    showStatus('🎉 Opening download in new tab...', 'success');
+                } else {
+                    throw new Error('No download URL received');
+                }
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        // Validate URL
+        function isValidUrl(string) {
+            try {
+                const url = new URL(string);
+                if (currentPlatform === 'youtube') {
+                    return url.hostname.includes('youtube.com') || url.hostname.includes('youtu.be');
+                } else {
+                    return url.hostname.includes('instagram.com');
+                }
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type}`;
+            
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    statusMessage.className = 'status-message';
+                }, 5000);
+            }
+        }
+
+        // Input validation on paste
+        videoUrlInput.addEventListener('paste', (e) => {
+            setTimeout(() => {
+                const url = videoUrlInput.value.trim();
+                if (url && !isValidUrl(url)) {
+                    showStatus('⚠️ This doesn\'t look like a valid ' + currentPlatform.charAt(0).toUpperCase() + currentPlatform.slice(1) + ' URL', 'error');
+                } else if (url) {
+                    statusMessage.className = 'status-message';
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
